@@ -339,6 +339,46 @@ def flatten_with_product(rows):
 # Task 4 — stale-product delisting (moved from
 # scraper.py, no longer gated on the LCW run)
 # ─────────────────────────────────────────────
+# ─────────────────────────────────────────────
+# Brand-health guard for delisting
+# ─────────────────────────────────────────────
+# "Not seen for 14 days" means "gone from the catalogue" ONLY if the scraper
+# was actually looking. If a brand's scrape has been dead (blocked, site on
+# hold, engine broken — Mobaco sat frozen for weeks), every product it
+# stopped reporting would be falsely delisted and a false "delisted" event
+# written for each variant. Those events feed L1-13 (Product Delisted) and
+# the lifecycle signals, so a false one quietly corrupts the data asset.
+# Rule: only delist a brand that has written a price snapshot within the
+# last BRAND_HEALTH_DAYS days. Skipped brands are logged, never touched.
+BRAND_HEALTH_DAYS = 3
+
+
+def healthy_brands():
+    """Brands with a recent price snapshot. Returns (healthy, skipped)."""
+    since = (date.today() - timedelta(days=BRAND_HEALTH_DAYS)).isoformat()
+    recent, all_brands = set(), set()
+    start = 0
+    while True:  # page through products' distinct brands cheaply
+        r = safe_db_execute(
+            supabase.table("products").select("brand").eq("is_active", True)
+            .range(start, start + 999)
+        )
+        rows = (r.data or []) if r else []
+        all_brands.update(x["brand"] for x in rows if x.get("brand"))
+        if len(rows) < 1000:
+            break
+        start += 1000
+    for b in sorted(all_brands):
+        r = safe_db_execute(
+            supabase.table("price_snapshots").select("id")
+            .eq("brand", b).gte("snapshot_date", since).limit(1)
+        )
+        if r and r.data:
+            recent.add(b)
+    return recent, sorted(all_brands - recent)
+
+
+
 def delist_stale_products():
     """
     Drains the FULL backlog each run rather than a fixed 500/200-row slice.
@@ -361,17 +401,28 @@ def delist_stale_products():
     cutoff_seen = (datetime.now(timezone.utc)
                    - timedelta(days=STALE_PRODUCT_DAYS)).isoformat()
 
+    healthy, skipped = healthy_brands()
+    if skipped:
+        print(f"  ⏸️  Brand-health guard: NOT delisting {', '.join(skipped)} "
+              f"(no snapshot in {BRAND_HEALTH_DAYS} days — scrape not trustworthy).")
+    if not healthy:
+        print("  Nothing to do — no brand has a recent snapshot.")
+        return True
+    healthy_list = sorted(healthy)
+
     if DRY_RUN:
         p_count = safe_db_execute(
             supabase.table("products")
             .select("id", count="exact")
             .eq("is_active", True)
+            .in_("brand", healthy_list)
             .lt("last_seen_at", cutoff_seen)
         )
         v_count = safe_db_execute(
             supabase.table("product_variants")
             .select("id, products!inner(last_seen_at)", count="exact")
             .is_("delisted_at", "null")
+            .in_("products.brand", healthy_list)
             .lt("products.last_seen_at", cutoff_seen)
         )
         total_p = p_count.count if p_count and p_count.count is not None else 0
@@ -388,6 +439,7 @@ def delist_stale_products():
             supabase.table("products")
             .select("id, brand")
             .eq("is_active", True)
+            .in_("brand", healthy_list)
             .lt("last_seen_at", cutoff_seen)
             .limit(500)
         )
@@ -411,6 +463,7 @@ def delist_stale_products():
             supabase.table("product_variants")
             .select("id, product_id, size, color, products!inner(brand, last_seen_at)")
             .is_("delisted_at", "null")
+            .in_("products.brand", healthy_list)
             .lt("products.last_seen_at", cutoff_seen)
             .limit(500)
         )
