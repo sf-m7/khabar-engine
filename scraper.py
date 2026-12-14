@@ -1522,8 +1522,16 @@ def execute_with_retry(session_method, url, max_retries=5, backoff=2, max_delay=
                     print(f"  🔍 403 on {url} (server={res.headers.get('server')}, "
                           f"cf-mitigated={res.headers.get('cf-mitigated')}, "
                           f"{'proxy peer' if _eg_proxy else 'direct runner IP'})")
-                if _eg_proxy and attempt < 2 and attempt < max_retries - 1:
-                    raise requests.RequestsError("HTTP 403 (this proxy peer is blocked)")
+                # v14.81: a blocked peer is a per-IP verdict, not a per-site one --
+                # the next retry gets a fresh random peer and usually passes (about
+                # 1 in 3 residential peers is blocked, so 3 tries all failing hit
+                # ~3% of pages; khotwh has ~30 proxied pages, hence ~55% of runs
+                # ending partial). Use the whole retry budget, with a short fixed
+                # wait (peers are independent, so exponential backoff buys nothing).
+                if _eg_proxy and attempt < max_retries - 1:
+                    _blk = requests.RequestsError("HTTP 403 (this proxy peer is blocked)")
+                    _blk.retry_after = 1.5
+                    raise _blk
                 return res   # direct runner, or peer retries used up: hand the 403 back
             if res.status_code in (429, 500, 502, 503, 504):
                 if res.status_code == 429:
@@ -2631,6 +2639,36 @@ def build_attributes_extracted(brand_name, category_normalized, category_raw, na
 
 # ── Shopify Scraper ───────────────────────────────────────────────────────────
 
+# v14.81: PAGE RESCUE. execute_with_retry already rotates to a fresh peer on each
+# attempt, but a Shopify page was still abandoned (and the brand's whole tail
+# dropped) after a single burst of 5. Failures here are independent random peer
+# blocks, so patience is the correct fix: after a burst fails, cool off and try
+# the page again with fresh peers. Residual failure per page falls from ~3% to
+# ~1e-8 if blocks are independent. Proxy sessions only -- on the direct runner a
+# 403 is the signal to escalate to the proxy, so it must still return at once.
+SHOPIFY_RESCUE_ROUNDS  = int(os.environ.get("SHOPIFY_RESCUE_ROUNDS") or "3")
+SHOPIFY_RESCUE_COOLOFF = int(os.environ.get("SHOPIFY_RESCUE_COOLOFF") or "20")
+_shopify_partial_reason = {}   # brand -> short cause of the page failure (for the alert)
+
+def _get_shopify_page(session, url, headers):
+    rounds = SHOPIFY_RESCUE_ROUNDS if getattr(session, "_khabar_eg_proxy", False) else 1
+    res, last_exc = None, None
+    for rnd in range(rounds):
+        if rnd:
+            print(f"  🛟 rescue round {rnd + 1}/{rounds} for {url} after {SHOPIFY_RESCUE_COOLOFF}s cool-off")
+            time.sleep(SHOPIFY_RESCUE_COOLOFF)
+        try:
+            res = execute_with_retry(session.get, url, timeout=PROXY_HTTP_TIMEOUT, headers=headers)
+            last_exc = None
+        except Exception as e:
+            res, last_exc = None, e
+            continue
+        if res.status_code != 403:
+            return res
+    if res is not None:
+        return res          # every round ended in a 403 -- caller treats it as a failed page
+    raise last_exc
+
 def scrape_shopify(supabase, session, brand_name, domain, today, prev_stock_state, fop_done_ids):
     products_seen, price_changes = 0, 0
     _shopify_partial.pop(brand_name, None)
@@ -2668,6 +2706,7 @@ def scrape_shopify(supabase, session, brand_name, domain, today, prev_stock_stat
     # Pagination stays on ?page=N — since_id is an Admin API parameter that
     # the public storefront endpoint silently ignores (causes infinite loop).
     empty_confirm = False
+    page_error_short = None  # v14.81: short cause, shown in the partial-run Telegram alert
     page_error = None  # v14.7x: set only on a genuine mid-catalog failure,
     # distinct from a confirmed empty page. Checked live 2026-11-04: andora,
     # khotwh, tomato, esla, town_team, ravin, or_egypt all under-counted in
@@ -2685,8 +2724,7 @@ def scrape_shopify(supabase, session, brand_name, domain, today, prev_stock_stat
     while True:
         url = f"https://{domain}/products.json?limit=250&page={page}"
         try:
-            response = execute_with_retry(session.get, url, timeout=PROXY_HTTP_TIMEOUT,
-                                          headers={"User-Agent": "Mozilla/5.0"})
+            response = _get_shopify_page(session, url, {"User-Agent": "Mozilla/5.0"})
         except Exception as e:
             if 0 < last_page_len < SHOPIFY_PAGE_LIMIT:
                 print(f"  ℹ️ [{brand_name}] page {page} failed after a short page ({last_page_len}) — "
@@ -2694,6 +2732,7 @@ def scrape_shopify(supabase, session, brand_name, domain, today, prev_stock_stat
                 ended_on_empty = True
                 break
             page_error = f"exception on page {page} after full retry budget: {e}"
+            page_error_short = "network error"
             print(f"  🛑 [{brand_name}] PARTIAL SCRAPE — {page_error}")
             break
         if response.status_code != 200:
@@ -2707,6 +2746,7 @@ def scrape_shopify(supabase, session, brand_name, domain, today, prev_stock_stat
                 ended_on_empty = True
                 break
             page_error = f"HTTP {response.status_code} on page {page} after full retry budget"
+            page_error_short = f"HTTP {response.status_code}"
             print(f"  🛑 [{brand_name}] PARTIAL SCRAPE — {page_error}")
             break
         products = response.json().get("products", [])
@@ -2925,6 +2965,7 @@ def scrape_shopify(supabase, session, brand_name, domain, today, prev_stock_stat
             "expected": _shopify_active_count(supabase, brand_name),
         }
     if page_error:
+        _shopify_partial_reason[brand_name] = page_error_short or "unknown"
         _shopify_partial[brand_name] = page
         print(f"  🛑 [{brand_name}] SCRAPE INCOMPLETE — stopped at page {page} "
               f"({products_seen} products collected before the failure). "
@@ -6718,7 +6759,8 @@ if __name__ == "__main__":
     _still_partial = sorted(_shopify_partial.items())
     if _still_partial:
         _pmsg = (f"⚠️ Khabar scraper: {len(_still_partial)} brand(s) still PARTIAL after all proxy tiers: "
-                 + ", ".join(f"{b} (stopped at page {p})" for b, p in _still_partial))
+                 + ", ".join(f"{b} (stopped at page {p}, {_shopify_partial_reason.get(b, 'unknown')})"
+                             for b, p in _still_partial))
         print(f"\n{_pmsg}")
         if len(_still_partial) >= int(os.environ.get("PARTIAL_ALERT_BRANDS") or "2"):
             _ops = os.environ.get("OPS_TELEGRAM_CHAT_ID")
