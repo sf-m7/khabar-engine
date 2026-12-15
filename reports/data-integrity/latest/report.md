@@ -9,44 +9,44 @@
 
 | Table | Level | Rows | Dates | Brands | Max date | Score |
 |---|---|---|---|---|---|---|
-| signal_l2_share_of_launch | L2 signal | 34712 | 122 | 26 | 2026-12-07 | 100 |
-| signal_l1_13_product_delisted | L1 signal | 36915 | 179 | 26 | 2026-11-23 | 100 |
-| signal_l2_size_demand_curve | L2 signal | 4455 | 122 | 0 | 2026-12-07 | 100 |
-| signal_l2_market_velocity | L2 signal | 1372 | 122 | 0 | 2026-12-07 | 100 |
-| signal_l1_12_new_sku_launch | L1 signal | 54222 | 191 | 26 | 2026-12-07 | 100 |
-| signal_l1_08_variant_stockout | L1 signal | 74550 | 132 | 24 | 2026-12-07 | 99 |
-| signal_l1_09_variant_restock | L1 signal | 28883 | 132 | 24 | 2026-12-07 | 99 |
-| signal_l1_24_restock_density | L1 signal | 57482 | 162 | 24 | 2026-12-07 | 99 |
-| signal_l1_14_launch_to_discount | L1 signal | 8840 | 167 | 24 | 2026-12-07 | 99 |
-| signal_l2_first_mover | L2 signal | 29488 | 130 | 24 | 2026-12-07 | 99 |
-| signal_l1_01_genuine_price_drop | L1 signal | 1394313 | 133 | 24 | 2026-12-07 | 99 |
-| signal_l1_07_price_anomaly | L1 signal | 9699 | 143 | 22 | 2026-12-07 | 98 |
-| signal_l1_10_dead_stock | L1 signal | 49412 | 137 | 22 | 2026-12-07 | 98 |
-| signal_l2_discount_honesty | L2 signal | 22912 | 126 | 23 | 2026-12-07 | 98 |
-| signal_l2_pricing_discipline | L2 signal | 22629 | 130 | 23 | 2026-12-07 | 98 |
-| signal_l2_trained_customer | L2 signal | 2332 | 130 | 23 | 2026-12-07 | 98 |
-| signal_l1_22_discount_velocity | L1 signal | 1501 | 123 | 22 | 2026-12-07 | 98 |
-| signal_l2_replenishment_benchmark | L2 signal | 2472 | 122 | 22 | 2026-12-07 | 98 |
-| signal_l1_11_size_asymmetry | L1 signal | 131843 | 131 | 21 | 2026-12-07 | 97 |
-| signal_l1_17_depth_escalation | L1 signal | 309608 | 139 | 21 | 2026-12-07 | 97 |
-| signal_l1_06_discount_recovery | L1 signal | 5619 | 143 | 18 | 2026-12-07 | 95 |
-| product_l2_08_brand_health | L2 product | 44653 | 136 | 26 | 2026-12-07 | 94 |
-| product_l2_10_market_entry | L2 product | 65878 | 138 | 26 | 2026-12-07 | 94 |
-| product_l2_12_liquidation_calendar | L2 product | 59342 | 138 | 26 | 2026-12-07 | 94 |
-| signal_l1_03_price_staircase | L1 signal | 19096 | 139 | 12 | 2026-12-07 | 92 |
-| product_l2_01_price_elasticity | L2 product | 35240 | 135 | 22 | 2026-12-07 | 92 |
-| signal_l2_clear_rate_by_depth | L2 signal | 13466 | 113 | 0 | 2026-12-07 | 92 |
-| product_l2_09_revealed_demand | L2 product | 204828 | 138 | 21 | 2026-12-07 | 91 |
+| signal_l2_share_of_launch | L2 signal | 36831 | 129 | 26 | 2026-12-14 | 100 |
+| signal_l1_13_product_delisted | L1 signal | 37167 | 186 | 26 | 2026-11-30 | 100 |
+| signal_l2_size_demand_curve | L2 signal | 4721 | 129 | 0 | 2026-12-14 | 100 |
+| signal_l2_market_velocity | L2 signal | 1468 | 129 | 0 | 2026-12-14 | 100 |
+| signal_l1_12_new_sku_launch | L1 signal | 55456 | 198 | 26 | 2026-12-14 | 100 |
+| signal_l1_08_variant_stockout | L1 signal | 79389 | 139 | 24 | 2026-12-14 | 99 |
+| signal_l1_09_variant_restock | L1 signal | 30959 | 139 | 24 | 2026-12-14 | 99 |
+| signal_l1_24_restock_density | L1 signal | 62558 | 169 | 24 | 2026-12-14 | 99 |
+| signal_l1_14_launch_to_discount | L1 signal | 9176 | 174 | 24 | 2026-12-14 | 99 |
+| signal_l2_discount_honesty | L2 signal | 24526 | 133 | 24 | 2026-12-14 | 99 |
+| signal_l1_01_genuine_price_drop | L1 signal | 1486968 | 140 | 24 | 2026-12-14 | 99 |
+| signal_l2_first_mover | L2 signal | 31593 | 137 | 24 | 2026-12-14 | 99 |
+| signal_l2_trained_customer | L2 signal | 2478 | 137 | 24 | 2026-12-14 | 99 |
+| signal_l2_pricing_discipline | L2 signal | 24224 | 137 | 24 | 2026-12-14 | 99 |
+| signal_l1_07_price_anomaly | L1 signal | 10212 | 150 | 23 | 2026-12-14 | 98 |
+| signal_l1_10_dead_stock | L1 signal | 60316 | 144 | 22 | 2026-12-14 | 98 |
+| signal_l2_replenishment_benchmark | L2 signal | 2619 | 129 | 22 | 2026-12-14 | 98 |
+| signal_l1_17_depth_escalation | L1 signal | 331977 | 146 | 21 | 2026-12-14 | 97 |
+| signal_l1_11_size_asymmetry | L1 signal | 139522 | 138 | 21 | 2026-12-14 | 97 |
+| signal_l1_06_discount_recovery | L1 signal | 5521 | 150 | 18 | 2026-12-14 | 95 |
+| product_l2_08_brand_health | L2 product | 47639 | 143 | 26 | 2026-12-14 | 94 |
+| product_l2_12_liquidation_calendar | L2 product | 63161 | 145 | 26 | 2026-12-14 | 94 |
+| product_l2_10_market_entry | L2 product | 70073 | 145 | 26 | 2026-12-14 | 94 |
+| product_l2_01_price_elasticity | L2 product | 37551 | 142 | 22 | 2026-12-14 | 92 |
+| signal_l1_03_price_staircase | L1 signal | 23438 | 146 | 12 | 2026-12-14 | 92 |
+| signal_l2_clear_rate_by_depth | L2 signal | 14822 | 120 | 0 | 2026-12-14 | 92 |
+| product_l2_02_production_blueprint | L2 product | 225384 | 145 | 21 | 2026-12-14 | 91 |
+| product_l2_09_revealed_demand | L2 product | 225384 | 145 | 21 | 2026-12-14 | 91 |
 | signal_l1_04_anchor_inflation | L1 signal | 383 | 29 | 11 | 2026-11-28 | 91 |
-| product_l2_02_production_blueprint | L2 product | 204828 | 138 | 21 | 2026-12-07 | 91 |
-| product_l2_13_wallet_allocator | L2 product | 204828 | 138 | 21 | 2026-12-07 | 90 |
+| product_l2_13_wallet_allocator | L2 product | 225384 | 145 | 21 | 2026-12-14 | 90 |
+| signal_l1_22_discount_velocity | L1 signal | 1572 | 128 | 23 | 2026-12-13 | 83 |
 
 
 ## Invariants
 
 - price_snapshots.discount_pct non-null (expect 0): **0**
 
-- product_variants delisted_at set but in_stock (known bug): **62355**
+- product_variants delisted_at set but in_stock (known bug): **62840**
 
 - product_variants missing first_observed_price: **0**
 
@@ -59,4 +59,4 @@
 ### Method & confidence
 - Generated by integrity_audit.py; see integrity_report.md for the full run.
 
-*Auto-generated 2026-12-07. Confidence tiers: confirmed / directional / maturing — based on brands covered, days observed, and event volume.*
+*Auto-generated 2026-12-15. Confidence tiers: confirmed / directional / maturing — based on brands covered, days observed, and event volume.*
