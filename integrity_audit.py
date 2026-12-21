@@ -17,7 +17,8 @@ It also profiles the SUBSTRATE the signals are computed from, across BOTH tiers:
   • HOT  (Supabase price_snapshots / price_events / product_variants)
   • COLD (Cloudflare R2 parquet day-files — earliest/latest day, file count)
 plus the known data-integrity invariants (discount_pct must be ~100% NULL;
-delisted-but-in-stock variant count; FOP coverage).
+delisted-but-rewritten regression check — NOT the frozen delisted/in_stock
+count, which is expected behavior since v14.40; FOP coverage).
 
 OUTPUT
   • Human-readable report to stdout
@@ -420,12 +421,25 @@ def audit_substrate(cur):
     # discount_pct must be ~100% NULL (never read raw). Non-null = someone wrote it.
     ps_dp_nonnull = q1(cur, "SELECT count(*) FROM price_snapshots WHERE discount_pct IS NOT NULL")
     inv["price_snapshots.discount_pct non-null (expect 0)"] = ps_dp_nonnull
-    # delisted-but-in-stock: the known delisted_at-not-cleared bug
+    # delisted-but-in-stock: frozen last-observed stock state on delisted rows.
+    # This is EXPECTED and grows monotonically since v14.40 (housekeeping stopped
+    # overwriting is_in_stock on delist, to kill the phantom-restock-event bug —
+    # see KHABAR_BUILD_LOG v14.40). It is NOT itself a defect. Do not alert on size.
     delisted_in_stock = q1(cur, """
         SELECT count(*) FROM product_variants
         WHERE delisted_at IS NOT NULL AND is_in_stock = TRUE
     """)
-    inv["product_variants delisted_at set but in_stock (known bug)"] = delisted_in_stock
+    inv["product_variants delisted_at set, is_in_stock frozen at last value (expected, not a bug)"] = delisted_in_stock
+    # The ACTUAL regression to watch for: a delisted variant written again
+    # (last_updated_at advances past delisted_at) without delisted_at being
+    # cleared. Confirmed 0 live on 2026-12-21 across the full 63k+ backlog.
+    # Any nonzero value here means the clear-on-return path broke — that IS a bug.
+    delisted_rewritten = q1(cur, """
+        SELECT count(*) FROM product_variants
+        WHERE delisted_at IS NOT NULL AND is_in_stock = TRUE
+          AND last_updated_at > delisted_at
+    """)
+    inv["product_variants delisted but rewritten without clearing delisted_at (real bug if >0)"] = delisted_rewritten
     # FOP coverage
     fop_missing = q1(cur, "SELECT count(*) FROM product_variants WHERE first_observed_price IS NULL")
     inv["product_variants missing first_observed_price"] = fop_missing
