@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khabar — What to Make & At What Price</title>
+<style>
+:root{--paper:#FAFAF8;--ink:#1B1B19;--muted:#6C6A64;--faint:#9A978F;
+--line:#DAD7CF;--box:#EFEDE7;--grid:#E6E3DB;
+--act:#B45309;--act-bg:#FBF1E3;--good:#3F7A4B;--good-bg:#EDF5EE;
+--warn:#B4820A;--warn-bg:#FDF6E3;--bad:#B0413A;--bad-bg:#FBEEED;
+--blue:#2563EB;--blue-bg:#EFF4FF;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px 80px}
+header{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:10}
+.bar{max-width:1020px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bar h1{font-size:16px;font-weight:700}.bar .tag{font-family:var(--mono);font-size:10px;color:#fff;background:var(--good);border-radius:3px;padding:2px 6px;font-weight:600}
+.bar .date{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-left:auto}
+.verdict{border:1px solid var(--good);background:var(--good-bg);border-radius:8px;padding:18px 20px;margin:20px 0 8px}
+.verdict .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--good);text-transform:uppercase;font-weight:700}
+.verdict .v{font-size:17px;font-weight:700;margin:8px 0 6px;line-height:1.45}.verdict .sub{font-size:13.5px;color:var(--muted);line-height:1.55}
+section.blk{border:1px solid var(--line);border-radius:8px;background:#fff;margin:16px 0;overflow:hidden}
+.blk>.hd{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--box);flex-wrap:wrap}
+.blk>.hd .n{font-family:var(--mono);font-size:10.5px;color:var(--faint);flex-shrink:0}
+.blk>.hd .t{font-size:13.5px;font-weight:650}
+.blk>.hd .badge{margin-left:auto;font-family:var(--mono);font-size:9.5px;padding:2px 8px;border-radius:20px;color:#fff;font-weight:600;flex-shrink:0}
+.blk>.hd .badge.key{background:var(--good)}.blk>.hd .badge.new{background:var(--blue)}
+.blk>.bd{padding:16px 18px}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin:14px 0 0;padding:10px 12px;background:var(--paper);border-radius:5px;border-left:3px solid var(--grid)}
+.note b{color:var(--ink);font-weight:600}
+.intro{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:860px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--faint);text-transform:uppercase;position:sticky;top:0;background:#fff}
+td.m{font-family:var(--mono);font-size:12px}tr:last-child td{border-bottom:none}
+.pill{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:20px;color:#fff;display:inline-block;font-weight:700;white-space:nowrap}
+.pill.go{background:var(--good)}.pill.buy{background:var(--act)}.pill.watch{background:var(--faint)}.pill.avoid{background:var(--bad)}
+.b{font-family:var(--mono);font-size:10px;display:inline-block;background:var(--box);border-radius:3px;padding:1px 6px;margin:1px 2px;color:var(--ink);white-space:nowrap}
+.b.top{background:var(--act-bg);border:1px solid #E8C98E;color:var(--act);font-weight:700}
+.tier{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:10px 10px 5px;color:var(--faint);border-top:1px solid var(--line);background:var(--paper)}
+.timing{font-family:var(--mono);font-size:10.5px;font-weight:700;white-space:nowrap}
+.timing.go{color:var(--good)}.timing.soon{color:var(--act)}.timing.slow{color:var(--bad)}
+.spark{display:inline-flex;align-items:end;gap:1px;height:16px;vertical-align:middle;margin:0 4px}
+.spark i{width:4px;border-radius:1px;background:var(--act);opacity:.7}
+.price-pill{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;display:inline-block;white-space:nowrap;background:var(--good-bg);color:var(--good);border:1px solid #A8D5AD}
+.conf{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:middle}
+.conf.hi{background:var(--good)}.conf.md{background:var(--warn)}.conf.lo{background:var(--bad)}
+.ci{font-family:var(--mono);font-size:9px;color:var(--faint);font-weight:400}
+.speed{font-family:var(--mono);font-size:9.5px;color:var(--faint);display:block;margin-top:2px}
+.avoid-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--grid);align-items:flex-start}
+.avoid-item:last-child{border-bottom:none}
+.avoid-x{font-family:var(--mono);font-size:14px;color:var(--bad);font-weight:800;flex-shrink:0;width:20px;text-align:center;margin-top:1px}
+.avoid-body{font-size:13.5px;line-height:1.55}.avoid-body strong{font-weight:650}.avoid-body .reason{color:var(--muted)}
+.cov{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:2}
+.cov b{color:var(--ink);font-weight:600}.cov .x{color:var(--bad)}.cov span{display:inline-block;margin-right:18px}
+.diff-box{background:var(--blue-bg);border:1px solid #C7D9F7;border-radius:6px;padding:14px 16px}
+.diff-hd{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.diff-row{display:flex;gap:8px;align-items:flex-start;padding:5px 0}
+.diff-row+.diff-row{border-top:1px solid #dde6f7}
+.diff-arrow{font-family:var(--mono);font-size:13px;width:18px;text-align:center;flex-shrink:0}
+.diff-txt{font-size:13.5px;line-height:1.5}
+.tabs{background:var(--paper);border:1px solid var(--grid);border-radius:6px;padding:14px 16px}
+.tab-nav{display:flex;gap:6px;border-bottom:1px solid var(--grid);padding-bottom:10px;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:4px;border:1px solid var(--grid);background:#fff;color:var(--muted);cursor:pointer}
+.tab-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.spec-grid{display:flex;gap:24px;flex-wrap:wrap}
+.spec-col{flex:1;min-width:240px}
+.spec-title{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.bar-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.bar-lbl{font-family:var(--mono);font-size:10.5px;color:var(--muted);width:44px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:16px;background:var(--grid);border-radius:3px;position:relative;overflow:hidden}
+.bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.bar-val{position:absolute;right:5px;top:0;font-family:var(--mono);font-size:9.5px;line-height:16px;color:var(--ink);font-weight:600}
+.sp-block{margin:0 0 22px}.sp-block:last-child{margin-bottom:0}
+.sp-name{font-size:13px;font-weight:650;margin-bottom:4px}
+.sp-name span{font-weight:400;color:var(--faint);font-size:11px;margin-left:6px}
+.sp-axis{position:relative;height:40px;background:var(--paper);border:1px solid var(--grid);border-radius:4px;margin:4px 0 2px}
+.sp-zone{position:absolute;top:0;bottom:0;border-radius:3px}
+.sp-zone.peak{background:rgba(63,122,75,.12);border:1px dashed rgba(63,122,75,.35)}
+.sp-dot{position:absolute;top:11px;height:18px;font-family:var(--mono);font-size:9px;background:var(--box);border:1px solid var(--line);border-radius:3px;padding:0 4px;line-height:16px;white-space:nowrap;transform:translateX(-50%);z-index:2}
+.sp-zone-lbl{position:absolute;top:1px;font-family:var(--mono);font-size:7.5px;letter-spacing:.03em;text-transform:uppercase;font-weight:600;padding:0 4px}
+.sp-zone-lbl.pk{color:var(--good);right:3px}
+.sp-ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;color:var(--faint);padding:0 1px}
+@media(max-width:700px){body{font-size:14px}.wrap{padding:0 14px 60px}.verdict{padding:14px 16px}.verdict .v{font-size:15.5px}.blk>.bd{padding:14px}.table-wrap{margin:0 -14px;padding:0 14px}.note{font-size:12.5px}.cov span{display:block;margin-right:0}.spec-grid{flex-direction:column;gap:14px}}
+@media(max-width:450px){.bar .date{margin-left:0;flex-basis:100%}.verdict .v{font-size:14.5px}table{font-size:12px}th,td{padding:7px 6px}.b{font-size:9px;padding:1px 4px}}
+</style>
+</head><body>
+<header><div class="bar">
+  <h1>Khabar — What to Make &amp; At What Price</h1>
+  <span class="tag">LIVE</span>
+  <span class="date">week of 2026-12-21</span>
+</div></header>
+<div class="wrap"><div class="verdict">
+  <div class="lbl">This week's action</div>
+  <div class="v">No slam-dunk buy signals this week, but wide-baggy jeans is worth a mid-volume bet — 63.5% sell-through at 700-999 EGP.</div>
+  <div class="sub">Every row carries a confidence level, margin of error, and demand index.
+    Bestseller persistence distinguishes real demand from one-week spikes.
+    All price-band findings are observed associations — not controlled experiments.</div>
+</div><section class="blk">
+  <div class="hd"><span class="n">01</span><span class="t">What changed since last week</span>
+    <span class="badge new">WEEKLY DIFF</span></div>
+  <div class="bd"><div class="diff-box">
+    <div class="diff-hd">Board changes &amp; price moves</div>
+    <div class="diff-row"><span class="diff-arrow" style="color:var(--good);">▲</span><div class="diff-txt"><b>tie_house ramped up launches</b> — 99 new products this week, up from 5.</div></div><div class="diff-row"><span class="diff-arrow" style="color:var(--good);">▲</span><div class="diff-txt"><b>or_egypt returned to launching</b> — 51 new products after little to no activity last week.</div></div><div class="diff-row"><span class="diff-arrow" style="color:var(--bad);">▼</span><div class="diff-txt"><b>defacto slowed sharply</b> — 52 launches this week, down from 141.</div></div><div class="diff-row"><span class="diff-arrow" style="color:var(--bad);">▼</span><div class="diff-txt"><b>lc_waikiki cut t-shirts prices broadly</b> — 515 cuts (avg −21.9%), 43 increases.</div></div><div class="diff-row"><span class="diff-arrow" style="color:var(--bad);">▼</span><div class="diff-txt"><b>lc_waikiki cut shirts prices broadly</b> — 503 cuts (avg −19.7%), 51 increases.</div></div><div class="diff-row"><span class="diff-arrow" style="color:var(--bad);">▼</span><div class="diff-txt"><b>khotwh cut t-shirts prices broadly</b> — 397 cuts (avg −23.6%), 0 increases.</div></div><div class="diff-row"><span class="diff-arrow" style="color:var(--bad);">▼</span><div class="diff-txt"><b>khotwh cut shirts prices broadly</b> — 220 cuts (avg −16.1%), 0 increases.</div></div>
+  </div>
+  <div class="note">Tracks brand launch volume and price-move patterns week over week.
+    Doesn't yet track board-position changes (e.g. a subcategory moving from WATCH to BUY) —
+    that needs a stored snapshot of last week's board, which is a planned follow-up.</div>
+  </div>
+</section><section class="blk">
+  <div class="hd"><span class="n">02</span>
+    <span class="t">The action board — what to make, at what price, and when</span>
+    <span class="badge key">KEY SECTION</span></div>
+  <div class="bd">
+    <p class="intro">Confidence: <span class="conf hi"></span> high
+      <span class="conf md"></span> medium <span class="conf lo"></span> low.
+      Bestseller persistence = avg weeks products stayed on lists (out of 8).
+      Demand index = sell-outs + products still out of stock.</p>
+    <div class="table-wrap">
+    <table><thead><tr>
+      <th>What to make</th><th>Action</th><th>Price at</th>
+      <th>Demand proof</th><th>When</th><th>Who's running out</th>
+    </tr></thead><tbody><tr><td colspan="6" class="tier">Make these — mid volume</td></tr><tr>
+  <td>jeans · <b>wide-baggy</b><br>
+    <span class="speed"><span class="conf hi"></span> 15 brands · 576 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">63.5% ±6.2 sell-through</span></td>
+  <td><span class="spark"><i style="height:64%"></i><i style="height:70%"></i><i style="height:78%"></i><i style="height:81%"></i><i style="height:65%"></i><i style="height:93%"></i><i style="height:100%"></i><i style="height:68%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+7%</span><br>
+    <span class="speed">Persistence: 4.5/8 · 18 strong, 93 med, 65 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 148 sold out (of 289 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 69 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 1.6×</span></td>
+  <td><span class="b top">cizaro</span><span class="b top">or_egypt</span><span class="b top">tomato</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>sweaters · <b>crewneck</b><br>
+    <span class="speed"><span class="conf hi"></span> 16 brands · 1,715 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">300-499</span><br>
+    <span class="ci">18.2% ±3.4 sell-through</span></td>
+  <td><span class="spark"><i style="height:67%"></i><i style="height:65%"></i><i style="height:65%"></i><i style="height:69%"></i><i style="height:100%"></i><i style="height:97%"></i><i style="height:93%"></i><i style="height:76%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+14%</span><br>
+    <span class="speed">Persistence: 6.3/8 · 21 strong, 26 med, 5 weak</span>
+    <span class="speed">Demand: At 300-499 EGP: 91 sold out (of 355 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 165 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 3.0×</span></td>
+  <td><span class="b top">andora</span><span class="b top">ravin</span><span class="b top">town_team</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>jackets · <b>puffer</b><br>
+    <span class="speed"><span class="conf hi"></span> 12 brands · 607 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">46.7% ±4.9 sell-through</span></td>
+  <td><span class="spark"><i style="height:88%"></i><i style="height:92%"></i><i style="height:94%"></i><i style="height:100%"></i><i style="height:50%"></i><i style="height:54%"></i><i style="height:54%"></i><i style="height:46%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-47%</span><br>
+    <span class="speed">Persistence: 6.1/8 · 41 strong, 56 med, 10 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 186 sold out (of 254 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 161 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.1×</span></td>
+  <td><span class="b top">khotwh</span><span class="b top">andora</span><span class="b top">ravin</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>shirts · <b>long-sleeve</b><br>
+    <span class="speed"><span class="conf hi"></span> 17 brands · 1,428 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">32.5% ±5.6 sell-through</span></td>
+  <td><span class="spark"><i style="height:78%"></i><i style="height:87%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:57%"></i><i style="height:61%"></i><i style="height:54%"></i><i style="height:44%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-44%</span><br>
+    <span class="speed">Persistence: 5.6/8 · 23 strong, 49 med, 19 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 88 sold out (of 304 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 162 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 3.9×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">town_team</span><span class="b top">ravin</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>t-shirts · <b>graphic-printed</b><br>
+    <span class="speed"><span class="conf hi"></span> 12 brands · 2,382 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">under 300</span><br>
+    <span class="ci">27.6% ±3.4 sell-through</span></td>
+  <td><span class="spark"><i style="height:83%"></i><i style="height:84%"></i><i style="height:80%"></i><i style="height:83%"></i><i style="height:100%"></i><i style="height:98%"></i><i style="height:96%"></i><i style="height:72%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">-13%</span><br>
+    <span class="speed">Persistence: 5.8/8 · 46 strong, 82 med, 39 weak</span>
+    <span class="speed">Demand: At under 300 EGP: 180 sold out (of 404 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 160 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 4.6×</span></td>
+  <td><span class="b top">ravin</span><span class="b top">tomato</span><span class="b top">town_team</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>t-shirts · <b>short-sleeve</b><br>
+    <span class="speed"><span class="conf md"></span> 11 brands · 1,164 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">under 300</span><br>
+    <span class="ci">34.3% ±4.2 sell-through</span></td>
+  <td><span class="spark"><i style="height:64%"></i><i style="height:65%"></i><i style="height:94%"></i><i style="height:100%"></i><i style="height:51%"></i><i style="height:54%"></i><i style="height:54%"></i><i style="height:43%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-33%</span><br>
+    <span class="speed">Persistence: 6.0/8 · 32 strong, 35 med, 32 weak</span>
+    <span class="speed">Demand: At under 300 EGP: 169 sold out (of 347 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 184 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.4×</span></td>
+  <td><span class="b top">town_team</span><span class="b top">ravin</span><span class="b top">tomato</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>trousers · <b>wide-leg</b><br>
+    <span class="speed"><span class="conf md"></span> 20 brands · 635 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">40.8% ±7.7 sell-through</span></td>
+  <td><span class="spark"><i style="height:55%"></i><i style="height:56%"></i><i style="height:53%"></i><i style="height:53%"></i><i style="height:68%"></i><i style="height:76%"></i><i style="height:100%"></i><i style="height:87%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+59%</span><br>
+    <span class="speed">Persistence: 4.6/8 · 13 strong, 73 med, 34 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 64 sold out (of 211 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 147 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 2.5×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">arafa</span><span class="b top">esla</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>t-shirts · <b>oversized</b><br>
+    <span class="speed"><span class="conf hi"></span> 14 brands · 1,028 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">under 300</span><br>
+    <span class="ci">36.5% ±5.4 sell-through</span></td>
+  <td><span class="spark"><i style="height:81%"></i><i style="height:88%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:48%"></i><i style="height:38%"></i><i style="height:38%"></i><i style="height:35%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-56%</span><br>
+    <span class="speed">Persistence: 5.0/8 · 18 strong, 75 med, 27 weak</span>
+    <span class="speed">Demand: At under 300 EGP: 113 sold out (of 247 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 140 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 5.3×</span></td>
+  <td><span class="b top">ravin</span><span class="b top">tomato</span><span class="b top">town_team</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>t-shirts · <b>basic</b><br>
+    <span class="speed"><span class="conf md"></span> 14 brands · 815 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">under 300</span><br>
+    <span class="ci">19.8% ±4.3 sell-through</span></td>
+  <td><span class="spark"><i style="height:75%"></i><i style="height:77%"></i><i style="height:91%"></i><i style="height:100%"></i><i style="height:71%"></i><i style="height:71%"></i><i style="height:89%"></i><i style="height:64%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">-14%</span><br>
+    <span class="speed">Persistence: 6.3/8 · 28 strong, 30 med, 15 weak</span>
+    <span class="speed">Demand: At under 300 EGP: 66 sold out (of 157 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 160 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.4×</span></td>
+  <td><span class="b top">ravin</span><span class="b top">tomato</span><span class="b top">town_team</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>jeans · <b>straight</b><br>
+    <span class="speed"><span class="conf md"></span> 16 brands · 277 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">41.8% ±10.1 sell-through</span></td>
+  <td><span class="spark"><i style="height:60%"></i><i style="height:60%"></i><i style="height:50%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:70%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+17%</span><br>
+    <span class="speed">Persistence: 6.1/8 · 4 strong, 7 med, 1 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 38 sold out (of 102 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 165 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 1.9×</span></td>
+  <td><span class="b top">cizaro</span><span class="b top">town_team</span><span class="b top">arafa</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>trousers · <b>chino</b><br>
+    <span class="speed"><span class="conf md"></span> 14 brands · 425 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">500-699</span><br>
+    <span class="ci">32.3% ±8.1 sell-through</span></td>
+  <td><span class="spark"><i style="height:49%"></i><i style="height:49%"></i><i style="height:66%"></i><i style="height:98%"></i><i style="height:92%"></i><i style="height:92%"></i><i style="height:100%"></i><i style="height:98%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+100%</span><br>
+    <span class="speed">Persistence: 6.1/8 · 28 strong, 34 med, 9 weak</span>
+    <span class="speed">Demand: At 500-699 EGP: 41 sold out (of 105 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 173 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 4.7×</span></td>
+  <td><span class="b top">mens_club</span><span class="b top">tomato</span><span class="b top">tie_house</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>shirts · <b>overshirt</b><br>
+    <span class="speed"><span class="conf md"></span> 15 brands · 524 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">37.9% ±8.5 sell-through</span></td>
+  <td><span class="spark"><i style="height:57%"></i><i style="height:57%"></i><i style="height:59%"></i><i style="height:59%"></i><i style="height:92%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+75%</span><br>
+    <span class="speed">Persistence: 6.2/8 · 18 strong, 29 med, 3 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 47 sold out (of 114 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 186 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 2.6×</span></td>
+  <td><span class="b top">town_team</span><span class="b top">mens_club</span><span class="b top">arafa</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>shirts · <b>formal</b><br>
+    <span class="speed"><span class="conf md"></span> 12 brands · 563 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">300-499</span><br>
+    <span class="ci">18.8% ±5.6 sell-through</span></td>
+  <td><span class="spark"><i style="height:97%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:97%"></i><i style="height:59%"></i><i style="height:57%"></i><i style="height:55%"></i><i style="height:55%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-44%</span><br>
+    <span class="speed">Persistence: 6.3/8 · 22 strong, 30 med, 5 weak</span>
+    <span class="speed">Demand: At 300-499 EGP: 35 sold out (of 90 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 155 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 4.0×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">tie_house</span><span class="b top">ravin</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>jeans · <b>slim</b><br>
+    <span class="speed"><span class="conf md"></span> 13 brands · 350 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">33.7% ±10.2 sell-through</span></td>
+  <td><span class="spark"><i style="height:43%"></i><i style="height:43%"></i><i style="height:86%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+130%</span><br>
+    <span class="speed">Persistence: 5.9/8 · 14 strong, 13 med, 2 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 28 sold out (of 91 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 170 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.1×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">town_team</span><span class="b top">tie_house</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>trousers · <b>formal</b><br>
+    <span class="speed"><span class="conf md"></span> 14 brands · 315 products</span></td>
+  <td><span class="pill buy">Make — mid vol</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">25.4% ±10.4 sell-through</span></td>
+  <td><span class="spark"><i style="height:97%"></i><i style="height:100%"></i><i style="height:97%"></i><i style="height:92%"></i><i style="height:61%"></i><i style="height:64%"></i><i style="height:58%"></i><i style="height:58%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-39%</span><br>
+    <span class="speed">Persistence: 5.3/8 · 11 strong, 39 med, 5 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 17 sold out (of 59 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 167 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.4×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">esla</span><span class="b top">mens_club</span><span class="b">+3</span></td>
+</tr><tr><td colspan="6" class="tier">Watch — don't commit yet</td></tr><tr>
+  <td>sweatshirts · <b>long-sleeve</b><br>
+    <span class="speed"><span class="conf lo"></span> 7 brands · 528 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">500-699</span><br>
+    <span class="ci">38.7% ±9.1 sell-through</span></td>
+  <td><span class="spark"><i style="height:71%"></i><i style="height:71%"></i><i style="height:71%"></i><i style="height:85%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:85%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+20%</span><br>
+    <span class="speed">Persistence: 7.3/8 · 5 strong, 2 med, 0 weak</span>
+    <span class="speed">Demand: At 500-699 EGP: 43 sold out (of 192 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 187 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 3.0×</span></td>
+  <td><span class="b top">town_team</span><span class="b top">tomato</span><span class="b top">activ</span><span class="b">+2</span></td>
+</tr><tr>
+  <td>sweaters · <b>zip</b><br>
+    <span class="speed"><span class="conf lo"></span> 13 brands · 132 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">64.3% ±14.5 sell-through</span></td>
+  <td><span class="spark"><i style="height:60%"></i><i style="height:60%"></i><i style="height:60%"></i><i style="height:60%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+67%</span><br>
+    <span class="speed">Persistence: 0/8 · 0 strong, 0 med, 0 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 27 sold out (of 86 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 72 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.2×</span></td>
+  <td><span class="b top">arafa</span><span class="b top">town_team</span><span class="b top">mens_club</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>sweaters · <b>turtleneck</b><br>
+    <span class="speed"><span class="conf lo"></span> 15 brands · 177 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">300-499</span><br>
+    <span class="ci">55.8% ±14.8 sell-through</span></td>
+  <td><span class="spark"><i style="height:23%"></i><i style="height:23%"></i><i style="height:30%"></i><i style="height:38%"></i><i style="height:76%"></i><i style="height:92%"></i><i style="height:100%"></i><i style="height:69%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+200%</span><br>
+    <span class="speed">Persistence: 4.9/8 · 2 strong, 11 med, 3 weak</span>
+    <span class="speed">Demand: At 300-499 EGP: 24 sold out (of 94 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 68 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 4.3×</span></td>
+  <td><span class="b top">ravin</span><span class="b top">town_team</span><span class="b top">or_egypt</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>t-shirts · <b>long-sleeve</b><br>
+    <span class="speed"><span class="conf lo"></span> 11 brands · 276 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">500-699</span><br>
+    <span class="ci">44.1% ±12.7 sell-through</span></td>
+  <td><span class="spark"><i style="height:31%"></i><i style="height:36%"></i><i style="height:47%"></i><i style="height:60%"></i><i style="height:86%"></i><i style="height:89%"></i><i style="height:100%"></i><i style="height:52%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+67%</span><br>
+    <span class="speed">Persistence: 4.4/8 · 5 strong, 37 med, 10 weak</span>
+    <span class="speed">Demand: At 500-699 EGP: 26 sold out (of 83 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 143 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 1.9×</span></td>
+  <td><span class="b top">arafa</span><span class="b top">ravin</span><span class="b top">tomato</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>jackets · <b>leather</b><br>
+    <span class="speed"><span class="conf lo"></span> 15 brands · 122 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">55.3% ±9.1 sell-through</span></td>
+  <td><span class="spark"><i style="height:72%"></i><i style="height:72%"></i><i style="height:81%"></i><i style="height:81%"></i><i style="height:72%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:90%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+25%</span><br>
+    <span class="speed">Persistence: 5.3/8 · 3 strong, 12 med, 2 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 63 sold out (of 67 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 50 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 1.9×</span></td>
+  <td><span class="b top">arafa</span><span class="b top">ravin</span><span class="b top">khotwh</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>jackets · <b>bomber</b><br>
+    <span class="speed"><span class="conf lo"></span> 14 brands · 172 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">48.9% ±8.4 sell-through</span></td>
+  <td><span class="spark"><i style="height:93%"></i><i style="height:90%"></i><i style="height:100%"></i><i style="height:96%"></i><i style="height:68%"></i><i style="height:71%"></i><i style="height:65%"></i><i style="height:59%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-37%</span><br>
+    <span class="speed">Persistence: 5.6/8 · 12 strong, 27 med, 5 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 67 sold out (of 83 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 90 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 3.8×</span></td>
+  <td><span class="b top">ravin</span><span class="b top">town_team</span><span class="b top">or_egypt</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>sweaters · <b>v-neck</b><br>
+    <span class="speed"><span class="conf lo"></span> 13 brands · 141 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">76.2% ±18.2 sell-through</span></td>
+  <td><span class="spark"><i style="height:83%"></i><i style="height:83%"></i><i style="height:100%"></i><i style="height:83%"></i><i style="height:83%"></i><i style="height:83%"></i><i style="height:83%"></i><i style="height:83%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+0%</span><br>
+    <span class="speed">Persistence: 7.2/8 · 4 strong, 2 med, 1 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 16 sold out (of 54 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 147 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 2.6×</span></td>
+  <td><span class="b top">andora</span><span class="b top">ravin</span><span class="b top">tomato</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>trousers · <b>cargo</b><br>
+    <span class="speed"><span class="conf lo"></span> 15 brands · 168 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">47.8% ±20.4 sell-through</span></td>
+  <td><span class="spark"><i style="height:66%"></i><i style="height:66%"></i><i style="height:81%"></i><i style="height:100%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:96%"></i><i style="height:77%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+17%</span><br>
+    <span class="speed">Persistence: 6.1/8 · 11 strong, 20 med, 6 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 11 sold out (of 46 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 165 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 2.6×</span></td>
+  <td><span class="b top">mens_club</span><span class="b top">tomato</span><span class="b top">arafa</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>jackets · <b>windbreaker</b><br>
+    <span class="speed"><span class="conf lo"></span> 7 brands · 134 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">77.8% ±19.2 sell-through</span></td>
+  <td><span class="spark"><i style="height:69%"></i><i style="height:69%"></i><i style="height:73%"></i><i style="height:82%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:95%"></i><i style="height:86%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+25%</span><br>
+    <span class="speed">Persistence: 6.4/8 · 13 strong, 13 med, 2 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 14 sold out (of 39 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 176 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.1×</span></td>
+  <td><span class="b top">andora</span><span class="b top">town_team</span><span class="b top">khotwh</span><span class="b">+2</span></td>
+</tr><tr>
+  <td>jackets · <b>denim</b><br>
+    <span class="speed"><span class="conf lo"></span> 12 brands · 128 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">500-699</span><br>
+    <span class="ci">45.0% ±21.8 sell-through</span></td>
+  <td><span class="spark"><i style="height:78%"></i><i style="height:78%"></i><i style="height:78%"></i><i style="height:84%"></i><i style="height:94%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:78%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+0%</span><br>
+    <span class="speed">Persistence: 5.9/8 · 9 strong, 16 med, 2 weak</span>
+    <span class="speed">Demand: At 500-699 EGP: 9 sold out (of 42 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 162 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 1.6×</span></td>
+  <td><span class="b top">arafa</span><span class="b top">dott_jeans</span><span class="b top">andora</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>shirts · <b>linen</b><br>
+    <span class="speed"><span class="conf lo"></span> 12 brands · 272 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">300-499</span><br>
+    <span class="ci">27.1% ±12.6 sell-through</span></td>
+  <td><span class="spark"><i style="height:65%"></i><i style="height:69%"></i><i style="height:91%"></i><i style="height:100%"></i><i style="height:52%"></i><i style="height:34%"></i><i style="height:34%"></i><i style="height:30%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-53%</span><br>
+    <span class="speed">Persistence: 4.9/8 · 5 strong, 17 med, 6 weak</span>
+    <span class="speed">Demand: At 300-499 EGP: 13 sold out (of 39 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 163 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 2.7×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">khotwh</span><span class="b top">ravin</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>jeans · <b>mom-fit</b><br>
+    <span class="speed"><span class="conf lo"></span> 8 brands · 87 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">68.4% ±20.9 sell-through</span></td>
+  <td><span class="spark"><i style="height:25%"></i><i style="height:25%"></i><i style="height:25%"></i><i style="height:25%"></i><i style="height:100%"></i><i style="height:87%"></i><i style="height:25%"></i><i style="height:25%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+0%</span><br>
+    <span class="speed">Persistence: 6.4/8 · 2 strong, 0 med, 7 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 13 sold out (of 25 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 163 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 1.7×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">dott_jeans</span><span class="b top">or_egypt</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>dresses · <b>midi</b><br>
+    <span class="speed"><span class="conf lo"></span> 6 brands · 62 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">50.0% ±21.9 sell-through</span></td>
+  <td><span class="spark"><i style="height:83%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:83%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+0%</span><br>
+    <span class="speed">Persistence: 3.7/8 · 0 strong, 6 med, 0 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 10 sold out (of 19 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 63 days to sell</span></td>
+  <td><span class="timing slow">Slowing</span><br>
+    <span class="speed">Gap 1.3×</span></td>
+  <td><span class="b top">or_egypt</span><span class="b top">carina</span><span class="b top">mlameh</span><span class="b">+2</span></td>
+</tr><tr>
+  <td>hoodies · <b>zip-up</b><br>
+    <span class="speed"><span class="conf lo"></span> 9 brands · 46 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">64.7% ±22.7 sell-through</span></td>
+  <td><span class="spark"><i style="height:100%"></i><i style="height:100%"></i><i style="height:80%"></i><i style="height:70%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-30%</span><br>
+    <span class="speed">Persistence: 3.7/8 · 0 strong, 8 med, 2 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 11 sold out (of 18 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 173 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 1.6×</span></td>
+  <td><span class="b top">andora</span><span class="b top">mlameh</span><span class="b top">just_sbr</span><span class="b">+2</span></td>
+</tr><tr>
+  <td>skirts · <b>maxi</b><br>
+    <span class="speed"><span class="conf lo"></span> 7 brands · 74 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">36.0% ±18.8 sell-through</span></td>
+  <td><span class="spark"><i style="height:66%"></i><i style="height:75%"></i><i style="height:75%"></i><i style="height:75%"></i><i style="height:83%"></i><i style="height:91%"></i><i style="height:100%"></i><i style="height:91%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--good);">+38%</span><br>
+    <span class="speed">Persistence: 6.0/8 · 6 strong, 8 med, 2 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 9 sold out (of 22 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 70 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 2.9×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">or_egypt</span><span class="b top">ravin</span><span class="b">+3</span></td>
+</tr><tr>
+  <td>sweatshirts · <b>short-sleeve</b><br>
+    <span class="speed"><span class="conf lo"></span> 1 brands · 22 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">52.9% ±23.7 sell-through</span></td>
+  <td><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+0%</span><br>
+    <span class="speed">Persistence: 0/8 · 0 strong, 0 med, 0 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 9 sold out (of 12 sold out across all prices in this category)</span>
+    <span class="speed">Speed: —</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 3.4×</span></td>
+  <td><span class="b top">town_team</span></td>
+</tr><tr>
+  <td>shirts · <b>flannel</b><br>
+    <span class="speed"><span class="conf lo"></span> 6 brands · 79 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">33.3% ±20.2 sell-through</span></td>
+  <td><span class="spark"><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:33%"></i><i style="height:25%"></i><i style="height:16%"></i><i style="height:16%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-83%</span><br>
+    <span class="speed">Persistence: 4.5/8 · 1 strong, 12 med, 2 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 7 sold out (of 18 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 182 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 4.0×</span></td>
+  <td><span class="b top">ravin</span><span class="b top">town_team</span><span class="b top">andora</span><span class="b">+1</span></td>
+</tr><tr>
+  <td>sweatshirts · <b>zip-up</b><br>
+    <span class="speed"><span class="conf lo"></span> 2 brands · 28 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">1,000+</span><br>
+    <span class="ci">61.1% ±22.5 sell-through</span></td>
+  <td><span class="spark"><i style="height:66%"></i><i style="height:66%"></i><i style="height:66%"></i><i style="height:100%"></i><i style="height:33%"></i><i style="height:33%"></i><i style="height:33%"></i><i style="height:33%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--bad);">-50%</span><br>
+    <span class="speed">Persistence: 0/8 · 0 strong, 0 med, 0 weak</span>
+    <span class="speed">Demand: At 1,000+ EGP: 11 sold out (of 19 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 199 days to sell</span></td>
+  <td><span class="timing soon">Soon</span><br>
+    <span class="speed">Gap 10.7×</span></td>
+  <td><span class="b top">ravin</span><span class="b top">dott_jeans</span></td>
+</tr><tr>
+  <td>shorts · <b>chino</b><br>
+    <span class="speed"><span class="conf lo"></span> 6 brands · 237 products</span></td>
+  <td><span class="pill watch">Watch</span></td>
+  <td><span class="price-pill">700-999</span><br>
+    <span class="ci">25.0% ±21.2 sell-through</span></td>
+  <td><span class="spark"><i style="height:68%"></i><i style="height:68%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:81%"></i><i style="height:81%"></i><i style="height:81%"></i><i style="height:75%"></i></span><span style="font-family:var(--mono);font-size:10px;color:var(--faint);">+9%</span><br>
+    <span class="speed">Persistence: 7.3/8 · 11 strong, 2 med, 4 weak</span>
+    <span class="speed">Demand: At 700-999 EGP: 4 sold out (of 17 sold out across all prices in this category)</span>
+    <span class="speed">Speed: 168 days to sell</span></td>
+  <td><span class="timing go">Now</span><br>
+    <span class="speed">Gap 3.7×</span></td>
+  <td><span class="b top">tomato</span><span class="b top">arafa</span><span class="b top">ravin</span><span class="b">+3</span></td>
+</tr></tbody></table></div>
+    <div class="note"><b>How to read this:</b> Each row is a production decision.
+      The demand proof column shows three layers: bestseller trend, persistence score,
+      and demand index. Price sell-through is an <b>observed association</b> — premium brands
+      may sell more because of brand strength, not price alone.
+      <br><br><b>Newness caveat:</b> Products under 14 days on bestseller lists may reflect
+      small initial stock, not strong demand. Persistence score helps distinguish:
+      1-2 weeks = could be scarcity, 6+ weeks = proven demand.</div>
+  </div>
+</section><section class="blk">
+  <div class="hd"><span class="n">03</span>
+    <span class="t">Don't make these — they look like gaps but they're traps</span></div>
+  <div class="bd"><div class="avoid-item">
+  <span class="avoid-x">✕</span>
+  <div class="avoid-body"><strong>shorts · denim</strong>
+    <span class="ci"><span class="conf lo"></span> low confidence</span> —
+    <span class="reason">1051 products in discount escalation (avg 46.0% depth).
+    Led by lc_waikiki. Sell-outs in this category are clearance-driven, not real demand.</span>
+  </div>
+</div><div class="avoid-item">
+  <span class="avoid-x">✕</span>
+  <div class="avoid-body"><strong>dresses · mini</strong>
+    <span class="ci"><span class="conf lo"></span> low confidence</span> —
+    <span class="reason">687 products in discount escalation (avg 37.0% depth).
+    Led by lc_waikiki, defacto, esla. Sell-outs in this category are clearance-driven, not real demand.</span>
+  </div>
+</div><div class="avoid-item">
+  <span class="avoid-x">✕</span>
+  <div class="avoid-body"><strong>jeans · flare</strong>
+    <span class="ci"><span class="conf lo"></span> low confidence</span> —
+    <span class="reason">169 products in discount escalation (avg 39.3% depth).
+    Led by lc_waikiki, cizaro, defacto. Sell-outs in this category are clearance-driven, not real demand.</span>
+  </div>
+</div><div class="avoid-item">
+  <span class="avoid-x">✕</span>
+  <div class="avoid-body"><strong>trousers · jogger-style</strong>
+    <span class="ci"><span class="conf hi"></span> high confidence</span> —
+    <span class="reason">2614 products in discount escalation (avg 40.4% depth).
+    Led by lc_waikiki, town_team, activ. Sell-outs in this category are clearance-driven, not real demand.</span>
+  </div>
+</div></div>
+</section><section class="blk">
+  <div class="hd"><span class="n">04</span>
+    <span class="t">Are you early or late? — sell-outs vs restocks (last 21 days)</span></div>
+  <div class="bd">
+    <p class="intro">Ratio above 2× = gap wide open. 1-2× = narrowing. Counts are witnessed events over the last 21 days — small categories will naturally show small counts.</p>
+    <div class="table-wrap"><table><thead><tr>
+      <th>Opportunity</th><th>Sell-outs<br><span style="font-weight:400;text-transform:none;">21 days</span></th><th>Restocks<br><span style="font-weight:400;text-transform:none;">21 days</span></th><th>Gap</th>
+      <th>Demand index</th><th>Top restockers</th>
+    </tr></thead><tbody><tr>
+  <td>sweatshirts · <b>zip-up</b></td>
+  <td class="m">32</td><td class="m">3</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 10.7×</td>
+  <td class="m">19 + 16 = 35</td>
+  <td><span class="b">ravin</span><span class="b">dott_jeans</span></td>
+</tr><tr>
+  <td>t-shirts · <b>oversized</b></td>
+  <td class="m">552</td><td class="m">105</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 5.3×</td>
+  <td class="m">247 + 204 = 451</td>
+  <td><span class="b">ravin</span><span class="b">tomato</span><span class="b">town_team</span><span class="b">khotwh</span></td>
+</tr><tr>
+  <td>trousers · <b>chino</b></td>
+  <td class="m">298</td><td class="m">63</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 4.7×</td>
+  <td class="m">105 + 67 = 172</td>
+  <td><span class="b">mens_club</span><span class="b">tomato</span><span class="b">tie_house</span><span class="b">andora</span></td>
+</tr><tr>
+  <td>t-shirts · <b>graphic-printed</b></td>
+  <td class="m">793</td><td class="m">173</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 4.6×</td>
+  <td class="m">404 + 322 = 726</td>
+  <td><span class="b">ravin</span><span class="b">tomato</span><span class="b">town_team</span><span class="b">or_egypt</span></td>
+</tr><tr>
+  <td>sweaters · <b>turtleneck</b></td>
+  <td class="m">308</td><td class="m">72</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 4.3×</td>
+  <td class="m">94 + 53 = 147</td>
+  <td><span class="b">ravin</span><span class="b">town_team</span><span class="b">or_egypt</span><span class="b">mens_club</span></td>
+</tr><tr>
+  <td>shirts · <b>formal</b></td>
+  <td class="m">243</td><td class="m">61</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 4.0×</td>
+  <td class="m">90 + 60 = 150</td>
+  <td><span class="b">tomato</span><span class="b">tie_house</span><span class="b">ravin</span><span class="b">andora</span></td>
+</tr><tr>
+  <td>shirts · <b>flannel</b></td>
+  <td class="m">36</td><td class="m">9</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 4.0×</td>
+  <td class="m">18 + 10 = 28</td>
+  <td><span class="b">ravin</span><span class="b">town_team</span><span class="b">andora</span><span class="b">mens_club</span></td>
+</tr><tr>
+  <td>shirts · <b>long-sleeve</b></td>
+  <td class="m">958</td><td class="m">246</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 3.9×</td>
+  <td class="m">304 + 188 = 492</td>
+  <td><span class="b">tomato</span><span class="b">town_team</span><span class="b">ravin</span><span class="b">arafa</span></td>
+</tr><tr>
+  <td>jackets · <b>bomber</b></td>
+  <td class="m">183</td><td class="m">48</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 3.8×</td>
+  <td class="m">83 + 55 = 138</td>
+  <td><span class="b">ravin</span><span class="b">town_team</span><span class="b">or_egypt</span><span class="b">cizaro</span></td>
+</tr><tr>
+  <td>shorts · <b>chino</b></td>
+  <td class="m">26</td><td class="m">7</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 3.7×</td>
+  <td class="m">17 + 11 = 28</td>
+  <td><span class="b">tomato</span><span class="b">arafa</span><span class="b">ravin</span><span class="b">andora</span></td>
+</tr><tr>
+  <td>sweatshirts · <b>short-sleeve</b></td>
+  <td class="m">37</td><td class="m">11</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 3.4×</td>
+  <td class="m">12 + 9 = 21</td>
+  <td><span class="b">town_team</span></td>
+</tr><tr>
+  <td>sweaters · <b>crewneck</b></td>
+  <td class="m">994</td><td class="m">333</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 3.0×</td>
+  <td class="m">355 + 197 = 552</td>
+  <td><span class="b">andora</span><span class="b">ravin</span><span class="b">town_team</span><span class="b">mens_club</span></td>
+</tr><tr>
+  <td>sweatshirts · <b>long-sleeve</b></td>
+  <td class="m">470</td><td class="m">155</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 3.0×</td>
+  <td class="m">192 + 108 = 300</td>
+  <td><span class="b">town_team</span><span class="b">tomato</span><span class="b">activ</span><span class="b">ravin</span></td>
+</tr><tr>
+  <td>skirts · <b>maxi</b></td>
+  <td class="m">44</td><td class="m">15</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.9×</td>
+  <td class="m">22 + 14 = 36</td>
+  <td><span class="b">tomato</span><span class="b">or_egypt</span><span class="b">ravin</span><span class="b">esla</span></td>
+</tr><tr>
+  <td>shirts · <b>linen</b></td>
+  <td class="m">98</td><td class="m">36</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.7×</td>
+  <td class="m">39 + 23 = 62</td>
+  <td><span class="b">tomato</span><span class="b">khotwh</span><span class="b">ravin</span><span class="b">town_team</span></td>
+</tr><tr>
+  <td>shirts · <b>overshirt</b></td>
+  <td class="m">292</td><td class="m">112</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.6×</td>
+  <td class="m">114 + 59 = 173</td>
+  <td><span class="b">town_team</span><span class="b">mens_club</span><span class="b">arafa</span><span class="b">esla</span></td>
+</tr><tr>
+  <td>sweaters · <b>v-neck</b></td>
+  <td class="m">177</td><td class="m">67</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.6×</td>
+  <td class="m">54 + 22 = 76</td>
+  <td><span class="b">andora</span><span class="b">ravin</span><span class="b">tomato</span><span class="b">arafa</span></td>
+</tr><tr>
+  <td>trousers · <b>cargo</b></td>
+  <td class="m">124</td><td class="m">48</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.6×</td>
+  <td class="m">46 + 25 = 71</td>
+  <td><span class="b">mens_club</span><span class="b">tomato</span><span class="b">arafa</span><span class="b">ravin</span></td>
+</tr><tr>
+  <td>trousers · <b>wide-leg</b></td>
+  <td class="m">683</td><td class="m">273</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.5×</td>
+  <td class="m">211 + 115 = 326</td>
+  <td><span class="b">tomato</span><span class="b">arafa</span><span class="b">esla</span><span class="b">mens_club</span></td>
+</tr><tr>
+  <td>t-shirts · <b>short-sleeve</b></td>
+  <td class="m">743</td><td class="m">310</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.4×</td>
+  <td class="m">347 + 208 = 555</td>
+  <td><span class="b">town_team</span><span class="b">ravin</span><span class="b">tomato</span><span class="b">arafa</span></td>
+</tr><tr>
+  <td>t-shirts · <b>basic</b></td>
+  <td class="m">367</td><td class="m">155</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.4×</td>
+  <td class="m">157 + 108 = 265</td>
+  <td><span class="b">ravin</span><span class="b">tomato</span><span class="b">town_team</span><span class="b">arafa</span></td>
+</tr><tr>
+  <td>trousers · <b>formal</b></td>
+  <td class="m">165</td><td class="m">69</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.4×</td>
+  <td class="m">59 + 29 = 88</td>
+  <td><span class="b">tomato</span><span class="b">esla</span><span class="b">mens_club</span><span class="b">tie_house</span></td>
+</tr><tr>
+  <td>sweaters · <b>zip</b></td>
+  <td class="m">392</td><td class="m">182</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.2×</td>
+  <td class="m">86 + 40 = 126</td>
+  <td><span class="b">arafa</span><span class="b">town_team</span><span class="b">mens_club</span><span class="b">ravin</span></td>
+</tr><tr>
+  <td>jackets · <b>puffer</b></td>
+  <td class="m">965</td><td class="m">456</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.1×</td>
+  <td class="m">254 + 118 = 372</td>
+  <td><span class="b">khotwh</span><span class="b">andora</span><span class="b">ravin</span><span class="b">town_team</span></td>
+</tr><tr>
+  <td>jeans · <b>slim</b></td>
+  <td class="m">234</td><td class="m">112</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.1×</td>
+  <td class="m">91 + 39 = 130</td>
+  <td><span class="b">tomato</span><span class="b">town_team</span><span class="b">tie_house</span><span class="b">arafa</span></td>
+</tr><tr>
+  <td>jackets · <b>windbreaker</b></td>
+  <td class="m">115</td><td class="m">54</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--good);">OPEN 2.1×</td>
+  <td class="m">39 + 17 = 56</td>
+  <td><span class="b">andora</span><span class="b">town_team</span><span class="b">khotwh</span><span class="b">tomato</span></td>
+</tr><tr>
+  <td>jeans · <b>straight</b></td>
+  <td class="m">313</td><td class="m">161</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.9×</td>
+  <td class="m">102 + 45 = 147</td>
+  <td><span class="b">cizaro</span><span class="b">town_team</span><span class="b">arafa</span><span class="b">ravin</span></td>
+</tr><tr>
+  <td>t-shirts · <b>long-sleeve</b></td>
+  <td class="m">262</td><td class="m">141</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.9×</td>
+  <td class="m">83 + 54 = 137</td>
+  <td><span class="b">arafa</span><span class="b">ravin</span><span class="b">tomato</span><span class="b">or_egypt</span></td>
+</tr><tr>
+  <td>jackets · <b>leather</b></td>
+  <td class="m">252</td><td class="m">130</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.9×</td>
+  <td class="m">67 + 33 = 100</td>
+  <td><span class="b">arafa</span><span class="b">ravin</span><span class="b">khotwh</span><span class="b">mens_club</span></td>
+</tr><tr>
+  <td>jeans · <b>mom-fit</b></td>
+  <td class="m">83</td><td class="m">50</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.7×</td>
+  <td class="m">25 + 6 = 31</td>
+  <td><span class="b">tomato</span><span class="b">dott_jeans</span><span class="b">or_egypt</span><span class="b">andora</span></td>
+</tr><tr>
+  <td>jeans · <b>wide-baggy</b></td>
+  <td class="m">1,241</td><td class="m">781</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.6×</td>
+  <td class="m">289 + 110 = 399</td>
+  <td><span class="b">cizaro</span><span class="b">or_egypt</span><span class="b">tomato</span><span class="b">arafa</span></td>
+</tr><tr>
+  <td>jackets · <b>denim</b></td>
+  <td class="m">105</td><td class="m">64</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.6×</td>
+  <td class="m">42 + 22 = 64</td>
+  <td><span class="b">arafa</span><span class="b">dott_jeans</span><span class="b">andora</span><span class="b">ravin</span></td>
+</tr><tr>
+  <td>hoodies · <b>zip-up</b></td>
+  <td class="m">44</td><td class="m">27</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.6×</td>
+  <td class="m">18 + 7 = 25</td>
+  <td><span class="b">andora</span><span class="b">mlameh</span><span class="b">just_sbr</span><span class="b">ravin</span></td>
+</tr><tr>
+  <td>dresses · <b>midi</b></td>
+  <td class="m">52</td><td class="m">41</td>
+  <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--warn);">NARROWING 1.3×</td>
+  <td class="m">19 + 7 = 26</td>
+  <td><span class="b">or_egypt</span><span class="b">carina</span><span class="b">mlameh</span><span class="b">ravin</span></td>
+</tr></tbody></table></div>
+    <div class="note"><b>Demand index:</b> "sold out" + "still out of stock" = estimated total demand
+      including what couldn't be sold because it was already gone. All figures cover the last 21 days only.</div>
+  </div>
+</section><section class="blk">
+  <div class="hd"><span class="n">05</span><span class="t">Production specs — size and colour ratios</span></div>
+  <div class="bd">
+    <p class="intro">Pick a tab. Ratios come from what customers are buying out — not what brands are stocking.</p>
+    <div class="tabs">
+      <div class="tab-nav"><button class="tab-btn active" onclick="switchTab(this,'spec0')">jeans · wide-baggy</button><button class="tab-btn" onclick="switchTab(this,'spec1')">sweaters · crewneck</button><button class="tab-btn" onclick="switchTab(this,'spec2')">jackets · puffer</button><button class="tab-btn" onclick="switchTab(this,'spec3')">shirts · long-sleeve</button><button class="tab-btn" onclick="switchTab(this,'spec4')">t-shirts · graphic-printed</button><button class="tab-btn" onclick="switchTab(this,'spec5')">t-shirts · short-sleeve</button><button class="tab-btn" onclick="switchTab(this,'spec6')">trousers · wide-leg</button><button class="tab-btn" onclick="switchTab(this,'spec7')">t-shirts · oversized</button><button class="tab-btn" onclick="switchTab(this,'spec8')">t-shirts · basic</button><button class="tab-btn" onclick="switchTab(this,'spec9')">jeans · straight</button><button class="tab-btn" onclick="switchTab(this,'spec10')">trousers · chino</button><button class="tab-btn" onclick="switchTab(this,'spec11')">shirts · overshirt</button><button class="tab-btn" onclick="switchTab(this,'spec12')">shirts · formal</button><button class="tab-btn" onclick="switchTab(this,'spec13')">jeans · slim</button><button class="tab-btn" onclick="switchTab(this,'spec14')">trousers · formal</button></div>
+      <div id="spec0" class="tab-panel active">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">38</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">20%</span></div></div><div class="bar-row"><span class="bar-lbl">36</span><div class="bar-track"><div class="bar-fill" style="width:93%;background:var(--act);"></div><span class="bar-val">19%</span></div></div><div class="bar-row"><span class="bar-lbl">40</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">42</span><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">46</span><div class="bar-track"><div class="bar-fill" style="width:71%;background:var(--act);"></div><span class="bar-val">14%</span></div></div><div class="bar-row"><span class="bar-lbl">34</span><div class="bar-track"><div class="bar-fill" style="width:67%;background:var(--act);"></div><span class="bar-val">13%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">71%</span></div></div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:21%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">15%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:10%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">7%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:8%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">5%</span></div></div><div class="bar-row"><span class="bar-lbl">brown</span><div class="bar-track"><div class="bar-fill" style="width:2%;background:#8B6F4E;border:1px solid var(--grid);"></div><span class="bar-val">1%</span></div></div></div>
+  </div>
+</div><div id="spec1" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">29%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--act);"></div><span class="bar-val">23%</span></div></div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:73%;background:var(--act);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:41%;background:var(--act);"></div><span class="bar-val">12%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:34%;background:var(--act);"></div><span class="bar-val">10%</span></div></div><div class="bar-row"><span class="bar-lbl">3XL</span><div class="bar-track"><div class="bar-fill" style="width:19%;background:var(--act);"></div><span class="bar-val">6%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">27%</span></div></div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:64%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:51%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">14%</span></div></div></div>
+  </div>
+</div><div id="spec2" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">26%</span></div></div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:99%;background:var(--act);"></div><span class="bar-val">26%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:var(--act);"></div><span class="bar-val">19%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:67%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--act);"></div><span class="bar-val">6%</span></div></div><div class="bar-row"><span class="bar-lbl">3XL</span><div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--act);"></div><span class="bar-val">5%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">38%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:67%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">26%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:48%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:25%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">10%</span></div></div><div class="bar-row"><span class="bar-lbl">brown</span><div class="bar-track"><div class="bar-fill" style="width:23%;background:#8B6F4E;border:1px solid var(--grid);"></div><span class="bar-val">9%</span></div></div></div>
+  </div>
+</div><div id="spec3" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">XS</span><div class="bar-track"><div class="bar-fill" style="width:97%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:96%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:93%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:93%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:91%;background:var(--act);"></div><span class="bar-val">16%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">24%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:87%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">white</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:#F5F3ED;border:1px solid var(--grid);"></div><span class="bar-val">20%</span></div></div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:76%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:69%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">17%</span></div></div></div>
+  </div>
+</div><div id="spec4" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">29%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:77%;background:var(--act);"></div><span class="bar-val">22%</span></div></div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--act);"></div><span class="bar-val">22%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:47%;background:var(--act);"></div><span class="bar-val">14%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:33%;background:var(--act);"></div><span class="bar-val">10%</span></div></div><div class="bar-row"><span class="bar-lbl">4XL</span><div class="bar-track"><div class="bar-fill" style="width:14%;background:var(--act);"></div><span class="bar-val">4%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">27%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">23%</span></div></div><div class="bar-row"><span class="bar-lbl">white</span><div class="bar-track"><div class="bar-fill" style="width:83%;background:#F5F3ED;border:1px solid var(--grid);"></div><span class="bar-val">22%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:59%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:47%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">13%</span></div></div></div>
+  </div>
+</div><div id="spec5" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:96%;background:var(--act);"></div><span class="bar-val">20%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:79%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">3XL</span><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--act);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--act);"></div><span class="bar-val">11%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">33%</span></div></div><div class="bar-row"><span class="bar-lbl">white</span><div class="bar-track"><div class="bar-fill" style="width:64%;background:#F5F3ED;border:1px solid var(--grid);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:56%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:45%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">15%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:37%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">12%</span></div></div></div>
+  </div>
+</div><div id="spec6" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">24%</span></div></div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--act);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">34</span><div class="bar-track"><div class="bar-fill" style="width:54%;background:var(--act);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">38</span><div class="bar-track"><div class="bar-fill" style="width:51%;background:var(--act);"></div><span class="bar-val">12%</span></div></div><div class="bar-row"><span class="bar-lbl">32</span><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--act);"></div><span class="bar-val">12%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">34%</span></div></div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:68%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">23%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:48%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:42%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">15%</span></div></div><div class="bar-row"><span class="bar-lbl">brown</span><div class="bar-track"><div class="bar-fill" style="width:34%;background:#8B6F4E;border:1px solid var(--grid);"></div><span class="bar-val">11%</span></div></div></div>
+  </div>
+</div><div id="spec7" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">25%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:98%;background:var(--act);"></div><span class="bar-val">25%</span></div></div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--act);"></div><span class="bar-val">23%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:49%;background:var(--act);"></div><span class="bar-val">12%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:42%;background:var(--act);"></div><span class="bar-val">11%</span></div></div><div class="bar-row"><span class="bar-lbl">4XL</span><div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--act);"></div><span class="bar-val">4%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">white</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#F5F3ED;border:1px solid var(--grid);"></div><span class="bar-val">30%</span></div></div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:73%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">22%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:72%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">22%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:49%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">15%</span></div></div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:39%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">12%</span></div></div></div>
+  </div>
+</div><div id="spec8" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">24%</span></div></div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">24%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--act);"></div><span class="bar-val">20%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:56%;background:var(--act);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--act);"></div><span class="bar-val">12%</span></div></div><div class="bar-row"><span class="bar-lbl">3XL</span><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--act);"></div><span class="bar-val">7%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">31%</span></div></div><div class="bar-row"><span class="bar-lbl">white</span><div class="bar-track"><div class="bar-fill" style="width:99%;background:#F5F3ED;border:1px solid var(--grid);"></div><span class="bar-val">31%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:42%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:41%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:35%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">11%</span></div></div></div>
+  </div>
+</div><div id="spec9" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">36</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">26%</span></div></div><div class="bar-row"><span class="bar-lbl">38</span><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">34</span><div class="bar-track"><div class="bar-fill" style="width:63%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">40</span><div class="bar-track"><div class="bar-fill" style="width:59%;background:var(--act);"></div><span class="bar-val">15%</span></div></div><div class="bar-row"><span class="bar-lbl">42</span><div class="bar-track"><div class="bar-fill" style="width:49%;background:var(--act);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">44</span><div class="bar-track"><div class="bar-fill" style="width:49%;background:var(--act);"></div><span class="bar-val">13%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">67%</span></div></div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:27%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:17%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">11%</span></div></div><div class="bar-row"><span class="bar-lbl">nan</span><div class="bar-track"><div class="bar-fill" style="width:4%;background:#B8B4A8;border:1px solid var(--grid);"></div><span class="bar-val">3%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:1%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">1%</span></div></div></div>
+  </div>
+</div><div id="spec10" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">40</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">20%</span></div></div><div class="bar-row"><span class="bar-lbl">34</span><div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">36</span><div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">38</span><div class="bar-track"><div class="bar-fill" style="width:87%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">32</span><div class="bar-track"><div class="bar-fill" style="width:87%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">30</span><div class="bar-track"><div class="bar-fill" style="width:49%;background:var(--act);"></div><span class="bar-val">10%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">27%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">27%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:76%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:51%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">14%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:38%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">10%</span></div></div></div>
+  </div>
+</div><div id="spec11" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">23%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:79%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">3XL</span><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--act);"></div><span class="bar-val">15%</span></div></div><div class="bar-row"><span class="bar-lbl">4XL</span><div class="bar-track"><div class="bar-fill" style="width:63%;background:var(--act);"></div><span class="bar-val">15%</span></div></div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:51%;background:var(--act);"></div><span class="bar-val">12%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">31%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:92%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">28%</span></div></div><div class="bar-row"><span class="bar-lbl">brown</span><div class="bar-track"><div class="bar-fill" style="width:52%;background:#8B6F4E;border:1px solid var(--grid);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:45%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">14%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:37%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">11%</span></div></div></div>
+  </div>
+</div><div id="spec12" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">M</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">XL</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--act);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">2XL</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--act);"></div><span class="bar-val">17%</span></div></div><div class="bar-row"><span class="bar-lbl">44</span><div class="bar-track"><div class="bar-fill" style="width:68%;background:var(--act);"></div><span class="bar-val">14%</span></div></div><div class="bar-row"><span class="bar-lbl">S</span><div class="bar-track"><div class="bar-fill" style="width:64%;background:var(--act);"></div><span class="bar-val">13%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">white</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#F5F3ED;border:1px solid var(--grid);"></div><span class="bar-val">26%</span></div></div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:98%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">26%</span></div></div><div class="bar-row"><span class="bar-lbl">green</span><div class="bar-track"><div class="bar-fill" style="width:67%;background:#4A7C59;border:1px solid var(--grid);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:62%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:53%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">14%</span></div></div></div>
+  </div>
+</div><div id="spec13" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">34</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">40</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">36</span><div class="bar-track"><div class="bar-fill" style="width:93%;background:var(--act);"></div><span class="bar-val">19%</span></div></div><div class="bar-row"><span class="bar-lbl">38</span><div class="bar-track"><div class="bar-fill" style="width:79%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">32</span><div class="bar-track"><div class="bar-fill" style="width:76%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">44</span><div class="bar-track"><div class="bar-fill" style="width:34%;background:var(--act);"></div><span class="bar-val">7%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">64%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:30%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">19%</span></div></div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:20%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">teal</span><div class="bar-track"><div class="bar-fill" style="width:3%;background:#3F7A78;border:1px solid var(--grid);"></div><span class="bar-val">2%</span></div></div><div class="bar-row"><span class="bar-lbl">white</span><div class="bar-track"><div class="bar-fill" style="width:3%;background:#F5F3ED;border:1px solid var(--grid);"></div><span class="bar-val">2%</span></div></div></div>
+  </div>
+</div><div id="spec14" class="tab-panel">
+  <div class="spec-grid">
+    <div class="spec-col"><div class="spec-title">Size ratio</div><div class="bar-row"><span class="bar-lbl">34</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--act);"></div><span class="bar-val">24%</span></div></div><div class="bar-row"><span class="bar-lbl">48</span><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--act);"></div><span class="bar-val">20%</span></div></div><div class="bar-row"><span class="bar-lbl">36</span><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--act);"></div><span class="bar-val">16%</span></div></div><div class="bar-row"><span class="bar-lbl">46</span><div class="bar-track"><div class="bar-fill" style="width:59%;background:var(--act);"></div><span class="bar-val">14%</span></div></div><div class="bar-row"><span class="bar-lbl">32</span><div class="bar-track"><div class="bar-fill" style="width:53%;background:var(--act);"></div><span class="bar-val">13%</span></div></div><div class="bar-row"><span class="bar-lbl">L</span><div class="bar-track"><div class="bar-fill" style="width:53%;background:var(--act);"></div><span class="bar-val">13%</span></div></div></div>
+    <div class="spec-col"><div class="spec-title">Colour ratio</div><div class="bar-row"><span class="bar-lbl">blue</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#4A6FA5;border:1px solid var(--grid);"></div><span class="bar-val">29%</span></div></div><div class="bar-row"><span class="bar-lbl">grey</span><div class="bar-track"><div class="bar-fill" style="width:79%;background:#9A978F;border:1px solid var(--grid);"></div><span class="bar-val">23%</span></div></div><div class="bar-row"><span class="bar-lbl">black</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:#1B1B19;border:1px solid var(--grid);"></div><span class="bar-val">21%</span></div></div><div class="bar-row"><span class="bar-lbl">beige</span><div class="bar-track"><div class="bar-fill" style="width:62%;background:#C8B590;border:1px solid var(--grid);"></div><span class="bar-val">18%</span></div></div><div class="bar-row"><span class="bar-lbl">brown</span><div class="bar-track"><div class="bar-fill" style="width:31%;background:#8B6F4E;border:1px solid var(--grid);"></div><span class="bar-val">9%</span></div></div></div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+<script>
+function switchTab(btn, id) {
+  const c = btn.closest('.tabs');
+  c.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  c.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  c.querySelector('#' + id).classList.add('active');
+}
+</script><section class="blk">
+  <div class="hd"><span class="n">06</span><span class="t">Where to position your price — gaps and commodity zones</span></div>
+  <div class="bd">
+    <p class="intro">Green = where demand peaks (from §02). Each dot is a brand's median price. Find the gap.</p>
+    <div class="sp-block">
+  <div class="sp-name">jeans · wide-baggy <span>576 products tracked</span></div>
+  <div class="sp-axis"><div class="sp-zone peak" style="left:43.8%;width:18.8%;"><span class="sp-zone-lbl pk">★ demand peak</span></div><div class="sp-dot" style="left:32.7%;">Khotwh 522</div><div class="sp-dot" style="left:40.6%;">Tie House 649</div><div class="sp-dot" style="left:42.2%;">Arafa 674</div><div class="sp-dot" style="left:46.9%;">Cizaro 749</div><div class="sp-dot" style="left:46.9%;">Eagle 750</div><div class="sp-dot" style="left:49.9%;">Tomato 799</div><div class="sp-dot" style="left:53.1%;">Andora 850</div><div class="sp-dot" style="left:68.7%;">Dott Jeans 1099</div><div class="sp-dot" style="left:68.7%;">Lc Waikiki 1099</div><div class="sp-dot" style="left:71.8%;">Coup 1149</div><div class="sp-dot" style="left:81.2%;">Or Egypt 1299</div><div class="sp-dot" style="left:88.1%;">Town Team 1409</div><div class="sp-dot" style="left:93.7%;">Defacto 1499</div><div class="sp-dot" style="left:93.7%;">Ravin 1499</div></div>
+  <div class="sp-ticks"><span>0</span><span>300</span><span>500</span><span>700</span><span>1,000</span><span>1,300</span><span>1,600</span></div>
+</div><div class="sp-block">
+  <div class="sp-name">sweaters · crewneck <span>1715 products tracked</span></div>
+  <div class="sp-axis"><div class="sp-zone peak" style="left:18.8%;width:12.5%;"><span class="sp-zone-lbl pk">★ demand peak</span></div><div class="sp-dot" style="left:28.1%;">Andora 449</div><div class="sp-dot" style="left:30.9%;">Mens Club 495</div><div class="sp-dot" style="left:37.4%;">Coup 599</div><div class="sp-dot" style="left:37.4%;">Tie House 599</div><div class="sp-dot" style="left:39.8%;">Khotwh 637</div><div class="sp-dot" style="left:40.6%;">Arafa 649</div><div class="sp-dot" style="left:41.2%;">Town Team 659</div><div class="sp-dot" style="left:54.1%;">Mobaco 865</div><div class="sp-dot" style="left:56.2%;">Lc Waikiki 899</div><div class="sp-dot" style="left:56.2%;">Ravin 899</div><div class="sp-dot" style="left:58.4%;">Tomato 934</div><div class="sp-dot" style="left:62.4%;">Defacto 999</div><div class="sp-dot" style="left:70.0%;">Mlameh 1120</div><div class="sp-dot" style="left:71.8%;">Or Egypt 1149</div></div>
+  <div class="sp-ticks"><span>0</span><span>300</span><span>500</span><span>700</span><span>1,000</span><span>1,300</span><span>1,600</span></div>
+</div><div class="sp-block">
+  <div class="sp-name">jackets · puffer <span>607 products tracked</span></div>
+  <div class="sp-axis"><div class="sp-zone peak" style="left:62.5%;width:37.5%;"><span class="sp-zone-lbl pk">★ demand peak</span></div><div class="sp-dot" style="left:43.7%;">Andora 699</div><div class="sp-dot" style="left:57.1%;">Khotwh 913</div><div class="sp-dot" style="left:62.4%;">Premoda 999</div><div class="sp-dot" style="left:87.2%;">Mens Club 1395</div><div class="sp-dot" style="left:98%;">Mobaco 1790</div><div class="sp-dot" style="left:98%;">Mlameh 1820</div><div class="sp-dot" style="left:98%;">Or Egypt 1999</div><div class="sp-dot" style="left:98%;">Coup 1999</div><div class="sp-dot" style="left:98%;">Ravin 1999</div><div class="sp-dot" style="left:98%;">Town Team 2199</div><div class="sp-dot" style="left:98%;">Lc Waikiki 2499</div><div class="sp-dot" style="left:98%;">Defacto 2499</div><div class="sp-dot" style="left:98%;">Tomato 3499</div></div>
+  <div class="sp-ticks"><span>0</span><span>300</span><span>500</span><span>700</span><span>1,000</span><span>1,300</span><span>1,600</span></div>
+</div><div class="sp-block">
+  <div class="sp-name">shirts · long-sleeve <span>1428 products tracked</span></div>
+  <div class="sp-axis"><div class="sp-zone peak" style="left:43.8%;width:18.8%;"><span class="sp-zone-lbl pk">★ demand peak</span></div><div class="sp-dot" style="left:28.1%;">Andora 449</div><div class="sp-dot" style="left:31.9%;">Tie House 510</div><div class="sp-dot" style="left:33.1%;">Town Team 529</div><div class="sp-dot" style="left:37.2%;">Activ 595</div><div class="sp-dot" style="left:37.5%;">Arafa 599</div><div class="sp-dot" style="left:38.5%;">Khotwh 616</div><div class="sp-dot" style="left:43.7%;">Lc Waikiki 699</div><div class="sp-dot" style="left:49.7%;">Mens Club 795</div><div class="sp-dot" style="left:49.9%;">Defacto 799</div><div class="sp-dot" style="left:50.0%;">Tomato 799</div><div class="sp-dot" style="left:52.5%;">Cizaro 839</div><div class="sp-dot" style="left:56.2%;">Or Egypt 899</div><div class="sp-dot" style="left:62.4%;">Dott Jeans 999</div><div class="sp-dot" style="left:62.5%;">Ravin 999</div><div class="sp-dot" style="left:67.2%;">Mlameh 1075</div></div>
+  <div class="sp-ticks"><span>0</span><span>300</span><span>500</span><span>700</span><span>1,000</span><span>1,300</span><span>1,600</span></div>
+</div><div class="sp-block">
+  <div class="sp-name">t-shirts · graphic-printed <span>2382 products tracked</span></div>
+  <div class="sp-axis"><div class="sp-zone peak" style="left:0.0%;width:18.8%;"><span class="sp-zone-lbl pk">★ demand peak</span></div><div class="sp-dot" style="left:10.9%;">Ravin 174</div><div class="sp-dot" style="left:14.3%;">Premoda 229</div><div class="sp-dot" style="left:15.6%;">Andora 249</div><div class="sp-dot" style="left:17.5%;">Mobaco 280</div><div class="sp-dot" style="left:18.4%;">Mens Club 295</div><div class="sp-dot" style="left:21.8%;">Town Team 349</div><div class="sp-dot" style="left:24.9%;">Tomato 399</div><div class="sp-dot" style="left:24.9%;">Or Egypt 399</div><div class="sp-dot" style="left:26.0%;">Khotwh 416</div><div class="sp-dot" style="left:28.1%;">Lc Waikiki 449</div><div class="sp-dot" style="left:28.1%;">Arafa 449</div><div class="sp-dot" style="left:37.4%;">Defacto 599</div></div>
+  <div class="sp-ticks"><span>0</span><span>300</span><span>500</span><span>700</span><span>1,000</span><span>1,300</span><span>1,600</span></div>
+</div>
+    <div class="note"><b>How to read this:</b> If a green zone has no dots in it, that's an opening —
+      nobody is priced where demand peaks. Prices are observed medians, not asking prices for new stock.</div>
+  </div>
+</section><section class="blk">
+  <div class="hd"><span class="n">07</span><span class="t">Methodology & reliability</span></div>
+  <div class="bd"><div class="cov">
+    <span><b>Confidence levels:</b> based on brand count (12+ = high), product count (500+ = high), sell-out sample (200+ = high)</span>
+    <span><b>Bestseller persistence:</b> avg weeks each product appeared on bestseller lists out of 8 weeks of daily snapshots from 19 Shopify brands</span>
+    <span><b>Demand index:</b> sell-outs + products still out of stock — partial proxy for unmet demand, not a unit count</span>
+    <span><b>Confidence intervals:</b> approximate 95% binomial CI — within-brand correlation means true uncertainty is wider</span>
+    <span><b>Speed to sell:</b> median days from product launch to first witnessed sell-out — truncated for products under 21 days old</span>
+    <span><b>Prices:</b> each product's latest snapshot within the last 8 days (not a single fixed date)</span>
+    <span class="x">All price-band findings are <b>observed associations</b> — premium brands may sell more because of brand strength, not price</span>
+    <span class="x">Excludes DeFacto (stock unreliable), Tree, Dalydress. Under-tagged: Carina 17%, Mlameh 33%, Activ 40%</span>
+    <span class="x">Excludes sweatshirts/hoodies mistagged as "shirts" by a known classifier bug (~15% of the category) — fix pending a taxonomy backfill</span>
+  </div></div>
+</section></div>
+</body></html>
